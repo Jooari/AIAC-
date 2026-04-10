@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>논문3 설명자료 — AI 감사 에이전트를 활용한 부정탐지 프로토타입 시연</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 48px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* 인쇄 */
+  @media print {
+    body { padding: 20px 30px; font-size: 12px; }
+    .page-break { page-break-before: always; }
+    .no-print { display: none; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 16px; }
+  }
+
+  /* 헤더 */
+  .doc-header {
+    border-bottom: 3px solid #1e3a5f;
+    padding-bottom: 24px;
+    margin-bottom: 36px;
+  }
+  .doc-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .doc-header .subtitle {
+    font-size: 16px;
+    color: #475569;
+    margin-top: 6px;
+  }
+  .doc-meta {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #64748b;
+  }
+  .doc-meta table { border-collapse: collapse; }
+  .doc-meta td { padding: 3px 16px 3px 0; }
+  .doc-meta td:first-child { color: #94a3b8; width: 80px; }
+
+  /* 섹션 */
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 40px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  h2 .num {
+    display: inline-block;
+    background: #1e3a5f;
+    color: white;
+    font-size: 13px;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+
+  p { margin-bottom: 10px; }
+
+  /* 강조 인용 */
+  .quote-box {
+    background: #f8fafc;
+    border-left: 4px solid #3b82f6;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #334155;
+  }
+  .quote-box strong { color: #1e40af; }
+
+  .highlight-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #991b1b;
+  }
+
+  .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #1e40af;
+  }
+
+  /* 테이블 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px 0;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #334155;
+  }
+  td { color: #475569; }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* 흐름도 */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .flow-box {
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+  }
+  .flow-box .sub { font-size: 10px; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+  .flow-arrow { font-size: 18px; color: #94a3b8; padding: 0 6px; }
+
+  /* 근거 추적도 */
+  .trace-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 2;
+    font-family: 'Courier New', 'Noto Sans KR', monospace;
+    color: #334155;
+  }
+
+  /* 첨부 영역 */
+  .attachment-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+  }
+  .attachment-box h3 { color: #166534; margin-top: 0; margin-bottom: 12px; }
+  .attachment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dcfce7;
+    font-size: 13px;
+  }
+  .attachment-item:last-child { border-bottom: none; }
+  .attachment-item .att-icon { font-size: 20px; flex-shrink: 0; }
+  .attachment-item .att-label { font-weight: 600; color: #166534; }
+  .attachment-item .att-desc { color: #475569; margin-top: 2px; }
+  .att-link {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    text-decoration: none;
+    margin-top: 4px;
+  }
+
+  ul, ol { margin: 8px 0 12px 20px; }
+  li { margin-bottom: 4px; }
+
+  .footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    color: #94a3b8;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 문서 헤더                                   -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="doc-header">
+  <h1>AI 감사 에이전트를 활용한 부정탐지 프로토타입 시연<br>
+  <span class="subtitle">— AIAC 프레임워크의 초기 평가</span></h1>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 1. 연구 프로그램 전체 구조                    -->
+<!-- ═══════════════════════════════════════════ -->
+<h2><span class="num">1</span> 연구 프로그램 전체 구조</h2>
+
+<p>본 논문은 3편으로 구성된 연구 프로그램의 세 번째 논문입니다. 각 논문이 순차적으로 근거를 쌓아올리는 구조입니다.</p>
+
+<table>
+  <tr>
+    <th style="width:80px;">논문</th>
+    <th>제목</th>
+    <th style="width:140px;">방법론</th>
+    <th>핵심 기여</th>
+  </tr>
+  <tr>
+    <td><strong>논문1</strong><br>(Lee, 2026a)</td>
+    <td>AI와 내부감사의 미래</td>
+    <td>체계적 문헌연구<br>(PRISMA)</td>
+    <td>AI-감사 연구 지형 정리, <strong>연구 공백 식별</strong><br>"AI를 감사에 어느 수준까지 적용해야 하는가?"</td>
+  </tr>
+  <tr>
+    <td><strong>논문2</strong><br>(Lee, 2026b)</td>
+    <td>AIAC 프레임워크 이론 개발</td>
+    <td>이론 구축</td>
+    <td>Parasuraman et al.(2000) + Shivram(2024) 결합<br><strong>16셀 매트릭스 + L1~L5 협업 수준 제안</strong></td>
+  </tr>
+  <tr>
+    <td><strong>논문3</strong><br>(Lee, 2026c)</td>
+    <td>AI 감사 에이전트 부정탐지 시연</td>
+    <td>Design Science<br>Research</td>
+    <td>프로토타입 구축·시연으로 <strong>초기 실증 평가</strong></td>
+  </tr>
+</table>
+
+<div class="flow-diagram">
+  <div class="flow-box" style="background:#64748b;">논문1<div class="sub">문헌연구 → 공백 식별</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box" style="background:#3b82f6;">논문2<div class="sub">이론 프레임워크 제안</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box" style="background:#10b981;">논문3<div class="sub">프로토타입 실증 평가</div></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 2. AIAC 프레임워크 이론적 근거                -->
+<!-- ═══════════════════════════════════════════ -->
+<h2><span class="num">2</span> AIAC 프레임워크의 이론적 근거</h2>
+
+<h3>2.1 두 모델의 결합</h3>
+<p>AIAC(AI-Auditor Collaboration) 프레임워크는 두 가지 이론 모델을 결합하여 구성됩니다.</p>
+
+<table>
+  <tr>
+    <th>모델</th>
+    <th>출처</th>
+    <th>기여</th>
+  </tr>
+  <tr>
+    <td><strong>자동화 수준 모델<br>(Levels of Automation)</strong></td>
+    <td>Parasuraman, Sheridan &<br>Wickens (2000), IEEE</td>
+    <td>4가지 정보처리 기능 정의<br>+ 자동화 수준 연속체 (L1~L5)</td>
+  </tr>
+  <tr>
+    <td><strong>내부감사 생명주기<br>모델</strong></td>
+    <td>Shivram (2024)</td>
+    <td>4가지 감사 단계 정의<br>(계획 → 현장감사 → 보고 → 후속조치)</td>
+  </tr>
+</table>
+
+<h3>2.2 16셀 매트릭스</h3>
+<p>4가지 감사 단계 × 4가지 정보처리 기능 = <strong>16셀 매트릭스</strong>. 각 셀에 L1~L5 협업 수준을 배치합니다.</p>
+
+<table>
+  <tr>
+    <th></th>
+    <th>정보 획득</th>
+    <th>정보 분석</th>
+    <th>의사 결정</th>
+    <th>행동 실행</th>
+  </tr>
+  <tr>
+    <td>계획</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td>
+  </tr>
+  <tr style="background:#eff6ff;">
+    <td><strong>현장감사</strong></td>
+    <td><strong style="color:#10b981;">L5 (AI 자율)</strong></td>
+    <td><strong style="color:#3b82f6;">L4 (AI 주도)</strong></td>
+    <td><strong style="color:#f59e0b;">L2 (AI 지원)</strong></td>
+    <td><strong style="color:#8b5cf6;">L3 (협업)</strong></td>
+  </tr>
+  <tr>
+    <td>보고</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td>
+  </tr>
+  <tr>
+    <td>후속조치</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td><td style="color:#94a3b8;">-</td>
+  </tr>
+</table>
+<p style="font-size:12px; color:#94a3b8;">* 본 논문(논문3)은 현장감사(Fieldwork) 단계의 4셀을 대상으로 합니다.</p>
+
+<h3>2.3 L5/L4/L2/L3 배치의 4가지 판단 기준</h3>
+
+<table>
+  <tr>
+    <th>판단 기준</th>
+    <th>정보 획득<br>(L5)</th>
+    <th>정보 분석<br>(L4)</th>
+    <th>의사 결정<br>(L2)</th>
+    <th>행동 실행<br>(L3)</th>
+  </tr>
+  <tr>
+    <td>과업 구조화 정도</td>
+    <td>높음</td><td>높음</td><td><strong>낮음</strong></td><td>중간</td>
+  </tr>
+  <tr>
+    <td>전문적 판단 요구</td>
+    <td>낮음</td><td>중간</td><td><strong>높음</strong></td><td>중간</td>
+  </tr>
+  <tr>
+    <td>법적 책임 강도</td>
+    <td>낮음</td><td>중간</td><td><strong>높음</strong></td><td>중간</td>
+  </tr>
+  <tr>
+    <td>AI 기술 성숙도</td>
+    <td>높음</td><td>높음</td><td>낮음</td><td>높음</td>
+  </tr>
+</table>
+
+<div class="quote-box">
+  <strong>핵심 논리:</strong> 현장감사의 데이터 수집과 분석은 고도로 자동화할 수 있으나, 부정 여부에 대한 최종 판단은 감사인의 <strong>전문적 회의주의(professional skepticism)</strong>에 의존해야 한다. 이것이 의사결정을 L2로 배치한 근거이다.
+</div>
+
+<h3>2.4 근거 추적도</h3>
+<div class="trace-box">
+Parasuraman et al.(2000) ──── 4가지 정보처리 기능<br>
+Shivram(2024) ─────────── 4가지 감사 단계<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 논문2(Lee, 2026b)에서 결합 → 16셀 매트릭스<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 4가지 배치 기준 적용<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 한국 규제 환경 반영 (P4: 하향 조정)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 현장감사: L5 / L4 / L2 / L3 배치<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 논문3(Lee, 2026c)에서 실증 평가
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 3. 에이전트 구동 방식                         -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page-break"></div>
+
+<h2><span class="num">3</span> AI 감사 에이전트의 구동 방식</h2>
+
+<div class="quote-box">
+  <strong>비유:</strong> AI 에이전트는 <strong>"규정집과 체크리스트를 든 신입 감사원"</strong>입니다.<br>
+  서류를 꺼내 읽고, 숫자를 대조하고, 규정과 비교해서 이상한 점을 표시합니다.<br>
+  단, <strong>"이것은 부정이다"라는 최종 판단은 하지 않습니다.</strong><br>
+  이상 징후를 정리해 보고하고, 최종 판단은 선임 감사인(사람)에게 맡깁니다.
+</div>
+
+<h3>3.1 전체 운영 흐름</h3>
+<div class="flow-diagram">
+  <div class="flow-box" style="background:#f59e0b;">규정 관리<div class="sub">PDF 업로드 → 구조화</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box" style="background:#8b5cf6;">시나리오 관리<div class="sub">감사 주제·문서 등록</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box" style="background:#3b82f6;">감사 실행<div class="sub">6단계 자동 분석</div></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box" style="background:#10b981;">결과 확인<div class="sub">발견사항·보고서</div></div>
+</div>
+
+<h3>3.2 사전 준비: 규정 관리 + 시나리오 생성</h3>
+<p>감사를 시작하기 전에 ① 적용할 규정과 ② 감사 대상 시나리오를 준비합니다. 비개발자(감사원)가 코드 수정 없이 브라우저에서 직접 수행합니다.</p>
+
+<table>
+  <tr>
+    <th style="width:50%;">📄 규정 관리 (PDF 업로드)</th>
+    <th style="width:50%;">📂 시나리오 관리 (감사 주제 등록)</th>
+  </tr>
+  <tr>
+    <td>
+      1. 감사원이 내부규정 PDF를 업로드<br>
+      2. AI가 PDF를 읽고 구조화된 규칙표로 자동 변환<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#94a3b8; font-size:12px;">조문 단위 파싱, 금액·결재자·심각도 추출</span><br>
+      3. 감사원이 규칙표를 확인·수정 (원문 대조 가능)<br>
+      4. 승인 → 감사 에이전트에 즉시 적용<br><br>
+      <strong style="color:#92400e;">AIAC L3 (협업):</strong> AI 초안 → 감사원 확인·수정
+    </td>
+    <td>
+      1. 감사 제목·유형·설명 입력<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#94a3b8; font-size:12px;">예: "외주 용역비 과다 청구 의심"</span><br>
+      2. 감사 대상 문서 등록<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#94a3b8; font-size:12px;">계약서/세금계산서/품의서/지출결의서</span><br>
+      3. 입력 내용 미리보기·검토<br>
+      4. 저장 → "감사 실행"에서 즉시 사용 가능<br><br>
+      <strong style="color:#1e40af;">감사 주제가 바뀌면 새 시나리오만 만들면 됨</strong>
+    </td>
+  </tr>
+</table>
+
+<h3>3.3 감사 실행: 6단계 워크플로우</h3>
+<p>등록된 시나리오를 선택하고 "감사 실행"을 누르면, 에이전트가 6개 MCP 도구를 순서대로 호출합니다.</p>
+
+<table>
+  <tr>
+    <th style="width:40px; text-align:center;">단계</th>
+    <th style="width:110px;">AIAC 레벨</th>
+    <th style="width:200px;">수행 내용</th>
+    <th style="width:150px;">MCP 도구</th>
+    <th>AI / 사람 역할</th>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">1</td>
+    <td style="color:#10b981;"><strong>L5</strong><br>AI 자율</td>
+    <td>내부규정 조회</td>
+    <td><code>get_rules()</code></td>
+    <td><strong>AI</strong>: 규정 로드<br><span style="color:#94a3b8;">사람: 관여 없음</span></td>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">2</td>
+    <td style="color:#10b981;"><strong>L5</strong><br>AI 자율</td>
+    <td>문서 분석<br><span style="color:#94a3b8; font-size:11px;">금액·거래처·결재라인 추출</span></td>
+    <td><code>analyze_document()</code></td>
+    <td><strong>AI</strong>: 핵심정보 추출<br><span style="color:#94a3b8;">사람: 예외 감독</span></td>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">3</td>
+    <td style="color:#3b82f6;"><strong>L4</strong><br>AI 주도</td>
+    <td>교차검증<br><span style="color:#94a3b8; font-size:11px;">금액 불일치·분할발주·관계자 탐지</span></td>
+    <td><code>cross_validate()</code></td>
+    <td><strong>AI</strong>: 이상징후 탐지<br><strong>사람</strong>: 결과 검토</td>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">4</td>
+    <td style="color:#3b82f6;"><strong>L4</strong><br>AI 주도</td>
+    <td>규정 준수 점검<br><span style="color:#94a3b8; font-size:11px;">전결·구매·관계자 규정 대조</span></td>
+    <td><code>check_compliance()</code></td>
+    <td><strong>AI</strong>: 위반 식별<br><strong>사람</strong>: 위반 확정</td>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">5</td>
+    <td style="color:#f59e0b;"><strong>L2</strong><br>AI 지원</td>
+    <td>의사결정 지원<br><span style="color:#94a3b8; font-size:11px;">위험등급 제시</span></td>
+    <td style="color:#94a3b8; text-align:center;">—</td>
+    <td><span style="color:#94a3b8;">AI: 근거 제시만</span><br><strong style="color:#dc2626;">사람: 최종 판단</strong></td>
+  </tr>
+  <tr>
+    <td style="text-align:center; font-weight:600;">6</td>
+    <td style="color:#8b5cf6;"><strong>L3</strong><br>협업</td>
+    <td>감사 보고서 생성</td>
+    <td><code>generate_audit_report()</code></td>
+    <td><strong>AI</strong>: 초안 작성<br><strong>사람</strong>: 검토·수정·확정</td>
+  </tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 4. 규정은 어떻게 주는가                       -->
+<!-- ═══════════════════════════════════════════ -->
+<h2><span class="num">4</span> 주요 Q&A</h2>
+
+<h3>Q1. 에이전트에게 규정은 어떻게 주는가?</h3>
+
+<p>규정은 <strong>구조화된 데이터</strong> 형태로 에이전트에 제공됩니다. 현재 PoC에는 3개 카테고리 12개 조항이 내장되어 있습니다.</p>
+
+<table>
+  <tr><th>규정</th><th>조항 수</th><th>예시</th></tr>
+  <tr><td>전결규정</td><td>5개</td><td>"3억 이상 → CFO 전결" (AR-004)</td></tr>
+  <tr><td>구매규정</td><td>4개</td><td>"1억 이상 → 경쟁입찰 원칙" (PR-001)</td></tr>
+  <tr><td>관계자거래규정</td><td>3개</td><td>"관계자 거래 → 이사회 사전 승인" (RP-001)</td></tr>
+</table>
+
+<p>각 규정은 단순 텍스트가 아니라 <strong>기계가 판단할 수 있는 구조</strong>로 되어 있습니다:</p>
+<div class="quote-box">
+  <strong>규정 AR-004:</strong><br>
+  &nbsp;&nbsp;조건: 금액 ≥ 3억원<br>
+  &nbsp;&nbsp;필요 결재자: CFO<br>
+  &nbsp;&nbsp;→ 에이전트가 품의서의 금액과 결재라인을 자동 대조 가능
+</div>
+
+
+<h3>Q2. 규정이 PDF로 되어 있는데, 에이전트가 PDF를 사용할 수 있는가?</h3>
+
+<p><strong>가능합니다.</strong> 다만 2단계로 처리합니다.</p>
+
+<table>
+  <tr>
+    <th style="width:33%;">방식</th>
+    <th style="width:34%;">장점</th>
+    <th style="width:33%;">문제</th>
+  </tr>
+  <tr>
+    <td>PDF 원문을 매번 LLM에 전달</td>
+    <td>구현 간단</td>
+    <td>해석이 매번 달라질 수 있음</td>
+  </tr>
+  <tr style="background:#eff6ff;">
+    <td><strong>PDF → 구조화 → 확인 후 사용</strong></td>
+    <td><strong>일관된 판단, 감사인 검증 가능</strong></td>
+    <td>최초 1회 변환 작업 필요</td>
+  </tr>
+</table>
+
+<p>감사에서는 동일 규정을 동일하게 적용하는 <strong>일관성</strong>이 핵심이기 때문에, PDF를 매번 읽히는 것보다 한 번 구조화해서 확정하는 것이 더 안전합니다. 이 과정은 <strong>AIAC L3(협업)</strong> — AI가 초안을 만들고, 감사원이 확인·수정합니다.</p>
+
+
+<h3>Q3. 감사 시나리오가 5개 고정인데, 수정이 가능한가?</h3>
+
+<p><strong>가능합니다.</strong> 대시보드의 "시나리오 관리" 메뉴에서 감사원이 직접 새 시나리오를 생성할 수 있습니다.</p>
+
+<ol>
+  <li>감사 제목·유형·설명 입력</li>
+  <li>관련 문서(계약서, 세금계산서, 품의서 등) 등록 — 폼 입력 또는 JSON 업로드</li>
+  <li>입력 내용 미리보기·검토</li>
+  <li>저장 → "감사 실행"에서 즉시 사용</li>
+</ol>
+
+<div class="info-box">
+  감사업무는 고정되어 있지 않으며, 비용검토라도 건마다 다를 수 있습니다.<br>
+  감사원이 직접 시나리오를 구성하고, 그 시나리오대로 에이전트가 진행하는 것이 더 정확합니다.
+</div>
+
+
+<h3>Q4. AIAC 협업 수준 L5~L2의 근거는 무엇인가?</h3>
+
+<p><strong>Parasuraman, Sheridan & Wickens(2000)의 자동화 수준(Levels of Automation) 모델</strong>에 기반합니다. 이 모델은 인간-자동화 상호작용 연구의 표준 참조 모델로, IEEE에 발표된 이후 25년간 다양한 도메인에서 활용되었습니다.</p>
+
+<p>이를 Shivram(2024)의 내부감사 생명주기 모델과 결합하여 16셀 매트릭스를 구성하고, 각 셀에 4가지 기준(과업 구조화, 전문적 판단, 법적 책임, AI 기술 성숙도)으로 L1~L5를 배치했습니다.</p>
+
+<p>상세 내용은 본 문서 <strong>2장</strong>을 참조하십시오.</p>
+
+
+<h3>Q5. 현재 구현된 것과 설계만 된 것의 구분은?</h3>
+
+<table>
+  <tr>
+    <th>기능</th>
+    <th>현재 상태</th>
+  </tr>
+  <tr>
+    <td>6개 MCP 도구로 감사 수행</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>5개 시나리오 부정탐지 (탐지율 100%, 오탐 0건)</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong> · 테스트 통과</td>
+  </tr>
+  <tr>
+    <td>AIAC 협업 레벨 적용 (L2~L5)</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>XAI 근거 제공 (출처·금액·규정 추적)</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>Streamlit 웹 대시보드</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>규정 PDF 업로드 → 자동 구조화 → 감사원 확인·수정</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>시나리오 동적 생성·관리</td>
+    <td><strong style="color:#16a34a;">구현 완료</strong></td>
+  </tr>
+  <tr>
+    <td>ERP/회계시스템 연동</td>
+    <td style="color:#94a3b8;">미구현 (향후 과제)</td>
+  </tr>
+  <tr>
+    <td>대량 거래 스캔 + 통계적 샘플링</td>
+    <td style="color:#94a3b8;">미구현 (향후 과제)</td>
+  </tr>
+</table>
+
+<div class="highlight-box">
+  <strong>연구 범위의 구분:</strong> 본 연구의 범위는 "AIAC 프레임워크가 부정탐지에 유효한지 검증하는 것"입니다.
+  PDF 변환이나 ERP 연동은 프레임워크의 유효성과는 별개인 엔지니어링 과제이며, 향후 연구(Future Work)에서 다룹니다.
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 5. 테스트 결과                               -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page-break"></div>
+
+<h2><span class="num">5</span> 프로토타입 테스트 결과</h2>
+
+<table>
+  <tr>
+    <th>시나리오</th>
+    <th>유형</th>
+    <th>위험등급</th>
+    <th>발견사항</th>
+    <th>판정</th>
+  </tr>
+  <tr>
+    <td><strong>S1</strong> 매출 과대계상</td><td>부정</td>
+    <td style="color:#dc2626;">HIGH RISK</td>
+    <td>CRITICAL 2, HIGH 1</td>
+    <td style="color:#16a34a;"><strong>정탐 (TP)</strong></td>
+  </tr>
+  <tr>
+    <td><strong>S2</strong> 경비 분할</td><td>부정</td>
+    <td style="color:#dc2626;">HIGH RISK</td>
+    <td>CRITICAL 1</td>
+    <td style="color:#16a34a;"><strong>정탐 (TP)</strong></td>
+  </tr>
+  <tr>
+    <td><strong>S3</strong> 관계자 거래</td><td>부정</td>
+    <td style="color:#dc2626;">HIGH RISK</td>
+    <td>CRITICAL 3, HIGH 2</td>
+    <td style="color:#16a34a;"><strong>정탐 (TP)</strong></td>
+  </tr>
+  <tr>
+    <td><strong>S4</strong> 정상 용역</td><td>정상</td>
+    <td style="color:#16a34a;">NO RISK</td>
+    <td>0건</td>
+    <td style="color:#16a34a;"><strong>정분류 (TN)</strong></td>
+  </tr>
+  <tr>
+    <td><strong>S5</strong> 정상 접대비</td><td>정상</td>
+    <td style="color:#16a34a;">NO RISK</td>
+    <td>0건</td>
+    <td style="color:#16a34a;"><strong>정분류 (TN)</strong></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <th>지표</th>
+    <th>결과</th>
+  </tr>
+  <tr><td>탐지율 (Recall)</td><td><strong>3/3 (100%)</strong> — 부정 시나리오 전건 탐지</td></tr>
+  <tr><td>오탐 (False Positive)</td><td><strong>0건</strong> — 정상 시나리오 정확 분류</td></tr>
+  <tr><td>XAI 근거</td><td>모든 발견사항에 출처 문서·금액·규정 조항 첨부</td></tr>
+</table>
+
+<h3>연구 가설 평가</h3>
+<table>
+  <tr>
+    <th>가설</th>
+    <th>내용</th>
+    <th>평가</th>
+  </tr>
+  <tr>
+    <td><strong>H1</strong></td>
+    <td>정보획득(L4~L5)이 효과적으로 작동하는가</td>
+    <td><strong style="color:#16a34a;">지지</strong> — 부정 3건 100% 탐지, 정상 2건 정확 분류</td>
+  </tr>
+  <tr>
+    <td><strong>H2</strong></td>
+    <td>의사결정(L1~L2)에서 인간 판단이 불가피한가</td>
+    <td><strong style="color:#16a34a;">지지</strong> — 모든 부정 시나리오에서 감사인 판단 유보 확인</td>
+  </tr>
+  <tr>
+    <td><strong>H3</strong></td>
+    <td>XAI 설계가 적합한가</td>
+    <td><strong style="color:#f59e0b;">관찰적 지지</strong> — 추적가능성·정량적 근거·심각도 분류 확인</td>
+  </tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 6. 핵심 설계 원칙                             -->
+<!-- ═══════════════════════════════════════════ -->
+<h2><span class="num">6</span> 핵심 설계 원칙</h2>
+
+<table>
+  <tr>
+    <th style="width:30%;">원칙</th>
+    <th>설명</th>
+  </tr>
+  <tr>
+    <td><strong>🔧 도구 기반 (MCP)</strong></td>
+    <td>6개 도구를 순서대로 호출하며 감사 수행. 각 도구는 독립적으로 테스트·교체 가능.</td>
+  </tr>
+  <tr>
+    <td><strong>⚖️ 판단 분리</strong></td>
+    <td>서류 정리(L5)와 이상 탐지(L4)는 AI가, 부정 여부 최종 판단(L2)은 반드시 사람이.</td>
+  </tr>
+  <tr>
+    <td><strong>🔍 설명 가능성 (XAI)</strong></td>
+    <td>모든 발견에 출처 문서·금액·규정 조항을 근거로 첨부. 감사인이 추적·검증 가능.</td>
+  </tr>
+  <tr>
+    <td><strong>👤 비개발자 접근성</strong></td>
+    <td>규정은 PDF 업로드, 시나리오는 폼 입력. 코드 수정 없이 브라우저에서 완결.</td>
+  </tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 첨부                                        -->
+<!-- ═══════════════════════════════════════════ -->
+<h2><span class="num">7</span> 첨부 자료</h2>
+
+<div class="attachment-box">
+  <h3>첨부 자료 목록</h3>
+
+  <div class="attachment-item">
+    <div class="att-icon">📊</div>
+    <div>
+      <div class="att-label">[첨부 1] AIAC AI 감사 에이전트 구동 프로세스 다이어그램</div>
+      <div class="att-desc">
+        전체 운영 흐름, 사전 준비(규정 관리 + 시나리오 관리), 6단계 감사 워크플로우,<br>
+        AIAC 협업 수준 범례, 핵심 설계 원칙을 한 페이지로 정리한 시각 자료
+      </div>
+      <a class="att-link" href="diagram.html">diagram.html</a>
+    </div>
+  </div>
+
+  <div class="attachment-item">
+    <div class="att-icon">🌐</div>
+    <div>
+      <div class="att-label">[첨부 2] AI 감사 에이전트 시연 대시보드 (Streamlit 웹)</div>
+      <div class="att-desc">
+        규정 PDF 업로드, 시나리오 동적 생성, 6단계 감사 실행, 발견사항·XAI 근거·보고서 확인까지<br>
+        전체 워크플로우를 브라우저에서 직접 시연할 수 있는 대시보드
+      </div>
+      <span class="att-link">http://localhost:8501</span>
+      <div class="att-desc" style="margin-top:6px; font-size:11px;">
+        실행 방법: <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px;">cd audit-agent && streamlit run app.py</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- 푸터                                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="footer">
+  AIAC AI 감사 에이전트 PoC v1.1 · Design Science Research · Lee, Jua (2026)
+</div>
+
+</body>
+</html>

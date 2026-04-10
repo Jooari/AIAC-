@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIAC 연구 프로그램 — 설명자료</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 720px;
+    width: 100%;
+  }
+
+  /* 헤더 */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .header p {
+    font-size: 15px;
+    color: #64748b;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+  .header .author {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  /* 플로우 */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 32px 0 40px 0;
+  }
+  .flow-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .flow-line {
+    height: 2px;
+    width: 60px;
+    background: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .flow-label {
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .flow-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 카드 */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 28px 32px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 24px rgba(59, 130, 246, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .card .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .card .subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .card .desc {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.7;
+  }
+  .card .arrow {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #cbd5e1;
+    transition: all 0.2s ease;
+  }
+  .card:hover .arrow {
+    color: #3b82f6;
+    right: 24px;
+  }
+
+  /* 카드 색상 */
+  .card-1 { border-left: 4px solid #64748b; }
+  .card-1 .badge { background: #f1f5f9; color: #64748b; }
+  .card-1:hover { border-left-color: #64748b; }
+
+  .card-2 { border-left: 4px solid #3b82f6; }
+  .card-2 .badge { background: #eff6ff; color: #3b82f6; }
+  .card-2:hover { border-left-color: #3b82f6; }
+
+  .card-3 { border-left: 4px solid #10b981; }
+  .card-3 .badge { background: #f0fdf4; color: #10b981; }
+  .card-3:hover { border-left-color: #10b981; }
+
+  .card-sub { border-left: 4px solid #8b5cf6; }
+  .card-sub .badge { background: #f5f3ff; color: #8b5cf6; }
+  .card-sub:hover { border-left-color: #8b5cf6; }
+
+  /* 구분선 */
+  .divider {
+    border: none;
+    border-top: 1px dashed #e2e8f0;
+    margin: 8px 0;
+  }
+
+  /* 푸터 */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 헤더 -->
+  <div class="header">
+    <h1>AI-감사인 협업(AIAC)<br>연구 프로그램 설명자료</h1>
+    <p>내부감사 생애주기에서 AI와 감사인이 어떻게 협업해야 하는지를<br>
+    문헌연구 → 이론 개발 → 프로토타입 실증의 3단계로 탐구합니다.</p>
+    <div class="author">Lee, Jua (2026) · 한국경영공학회지</div>
+  </div>
+
+  <!-- 플로우 -->
+  <div class="flow">
+    <div class="flow-item">
+      <div class="flow-dot" style="background:#64748b;"></div>
+      <div class="flow-label">문헌연구</div>
+    </div>
+    <div class="flow-line"></div>
+    <div class="flow-item">
+      <div class="flow-dot" style="background:#3b82f6;"></div>
+      <div class="flow-label">이론 개발</div>
+    </div>
+    <div class="flow-line"></div>
+    <div class="flow-item">
+      <div class="flow-dot" style="background:#10b981;"></div>
+      <div class="flow-label">실증 평가</div>
+    </div>
+  </div>
+
+  <!-- 카드 -->
+  <div class="cards">
+
+    <a class="card card-1" href="논문1_설명자료.html">
+      <span class="badge">논문 1 · 체계적 문헌연구</span>
+      <h2>인공지능(AI)과 내부감사의 미래</h2>
+      <div class="subtitle">체계적 문헌리뷰(PRISMA)를 통한 연구 공백 식별</div>
+      <div class="desc">
+        2019~2025년 AI-내부감사 연구를 체계적으로 분석하여,<br>
+        "어떤 수준으로 AI를 적용해야 하는가?"라는 핵심 연구 공백을 도출합니다.
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card card-2" href="논문2_설명자료.html">
+      <span class="badge">논문 2 · 이론 구축</span>
+      <h2>AIAC 프레임워크의 이론적 개발</h2>
+      <div class="subtitle">16셀 매트릭스 + L1~L5 협업 수준 체계</div>
+      <div class="desc">
+        Parasuraman et al.(2000)의 자동화 수준 이론과 Shivram(2024)의 감사 생애주기 모델을 결합하여,<br>
+        4개 감사 단계 × 4개 정보처리 기능의 16셀 매트릭스에 최적 협업 수준을 배정합니다.
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card card-3" href="논문3_설명자료.html">
+      <span class="badge">논문 3 · Design Science Research</span>
+      <h2>AI 감사 에이전트를 활용한 부정 탐지 프로토타입 시연</h2>
+      <div class="subtitle">AIAC 프레임워크의 초기 실증 평가</div>
+      <div class="desc">
+        현장감사 단계의 4셀을 대상으로 AI 감사 에이전트를 구축하고,<br>
+        5개 시나리오 테스트에서 부정 탐지율 100%, 오탐 0건을 달성합니다.
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+    <hr class="divider">
+
+    <a class="card card-sub" href="diagram.html">
+      <span class="badge">첨부 · 시각자료</span>
+      <h2>AIAC AI 감사 에이전트 구동 프로세스 다이어그램</h2>
+      <div class="subtitle">논문3 첨부자료</div>
+      <div class="desc">
+        전체 운영 흐름, 6단계 감사 워크플로우, AIAC 협업 수준 범례를 한 페이지로 정리한 시각 자료
+      </div>
+      <span class="arrow">→</span>
+    </a>
+
+  </div>
+
+  <!-- 푸터 -->
+  <div class="footer">
+    AIAC Research Program · Lee, Jua · 2026
+  </div>
+
+</div>
+
+</body>
+</html>
